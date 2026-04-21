@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║   SM ELÉTRICS — index.html                              ║
+  ║   Site principal com Lamborghini 3D no background       ║
+  ║   Versão 2.1 | 2026 — Com melhorias de segurança        ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<head>
+  <!-- # META: Configurações básicas da página -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SM Elétrics — Especialistas em elétrica automotiva, som, baterias e polimento de faróis." />
+  <title>SM Elétrics | Serviços Automotivos de Elite</title>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       # SEGURANÇA: Content Security Policy (CSP)
+       O que faz: Diz ao navegador QUAIS fontes externas são permitidas.
+       Isso bloqueia ataques de injeção (XSS) que tentam carregar
+       scripts ou estilos de sites maliciosos.
+       
+       Como ler as diretivas:
+       - default-src 'self'     → por padrão, só carrega do próprio site
+       - script-src             → quais domínios podem fornecer JavaScript
+       - style-src              → quais domínios podem fornecer CSS
+       - font-src               → quais domínios podem fornecer fontes
+       - img-src                → quais domínios podem fornecer imagens
+       - connect-src            → quais URLs o JS pode acessar (fetch, XHR)
+       
+       ATENÇÃO: Se você adicionar um novo script ou fonte externa,
+       lembre de adicionar o domínio aqui também.
+  ═══════════════════════════════════════════════════════════ -->
+  <meta http-equiv="Content-Security-Policy"
+        content="
+          default-src 'self';
+          script-src  'self' 'unsafe-inline' https://cdnjs.cloudflare.com;
+          style-src   'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
+          font-src    'self' https://fonts.gstatic.com https://cdn.jsdelivr.net;
+          img-src     'self' data: https:;
+          connect-src 'self' https://api.anthropic.com;
+          frame-src   'none';
+          object-src  'none';
+        " />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       # SEGURANÇA: X-Frame-Options
+       O que faz: Impede que o seu site seja carregado dentro
+       de um <iframe> em outro domínio. Isso bloqueia ataques
+       de "Clickjacking" — quando alguém embute seu site em outro
+       para enganar usuários a clicar em coisas sem perceber.
+       DENY = jamais pode ser colocado em iframe, nem no mesmo domínio.
+  ═══════════════════════════════════════════════════════════ -->
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       # SEGURANÇA: X-Content-Type-Options
+       O que faz: Impede que o navegador "adivinhe" o tipo de
+       um arquivo. Sem isso, um arquivo .txt com código JavaScript
+       poderia ser executado como script. Com "nosniff", o
+       navegador obedece apenas ao tipo declarado pelo servidor.
+  ═══════════════════════════════════════════════════════════ -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       # SEGURANÇA: Referrer Policy
+       O que faz: Controla quais informações são enviadas quando
+       o usuário clica em um link externo. Com "strict-origin",
+       só envia o domínio de origem (não a URL completa com
+       parâmetros), protegendo dados sensíveis em URLs.
+  ═══════════════════════════════════════════════════════════ -->
+  <meta name="referrer" content="strict-origin" />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       # SEGURANÇA: Permissions Policy
+       O que faz: Desativa recursos do navegador que seu site
+       não usa. Isso reduz a superfície de ataque — um script
+       malicioso não conseguirá ativar câmera, microfone, etc.
+       Edite se você adicionar recursos que precisem dessas APIs.
+  ═══════════════════════════════════════════════════════════ -->
+  <meta http-equiv="Permissions-Policy"
+        content="camera=(), microphone=(), geolocation=(), payment=()" />
+
+  <!-- # FONTES GOOGLE: Bebas Neue (títulos) + Barlow (texto) + Fira Code (código) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- # ÍCONES: Remixicons — biblioteca de ícones gratuita -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+
+  <!-- # CSS PRINCIPAL: Todo o visual do site está em styles.css -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- ═══════════════════════════════════════════════════════════
+       # SEGURANÇA: Estilo do campo honeypot
+       O que faz: Esconde completamente o campo honeypot (armadilha
+       para bots) do usuário. Usamos CSS inline aqui para garantir
+       que o campo NUNCA apareça, independente de qualquer conflito
+       de estilos externos.
+       Nota: display:none sozinho às vezes bots ignoram,
+       por isso usamos múltiplas técnicas combinadas.
+  ═══════════════════════════════════════════════════════════ -->
+  <style>
+    /* # Esconde o campo honeypot de todos os usuários reais */
+    .campo-honeypot {
+      opacity: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 0;
+      width: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 1: HEADER — Topo fixo do site
+  ═══════════════════════════════════════════════ -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+
+      <a href="#hero" class="header__logo" aria-label="Voltar ao início">
+        <span class="logo-sm">SM</span>
+        <span class="logo-barra">\</span>
+        <span class="logo-eletrics">ELÉTRICS</span>
+        <span class="logo-ano">EST. 2025</span>
+      </a>
+
+      <nav class="header__nav" id="mainNav" aria-label="Menu principal">
+        <ul>
+          <li><a href="#servicos">Serviços</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#diferenciais">Diferenciais</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </nav>
+
+      <!-- # SEGURANÇA: Adicionado rel="noopener noreferrer"
+           O que faz: "noopener" impede que a nova aba tenha acesso
+           ao objeto window da página original (ataque "tabnapping").
+           "noreferrer" não envia o endereço da sua página ao destino.
+           REGRA: Todo link com target="_blank" DEVE ter esses atributos. -->
+      <a href="https://wa.me/5517996746002"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn btn--gold header__cta"
+         aria-label="Falar no WhatsApp">
+        <i class="ri-whatsapp-line"></i>
+        <span>WhatsApp</span>
+      </a>
+
+      <button class="hamburger" id="hamburger"
+              aria-label="Abrir menu"
+              aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+    </div>
+
+    <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+      <ul>
+        <li><a href="#servicos"     class="mnav-link">Serviços</a></li>
+        <li><a href="#sobre"        class="mnav-link">Sobre</a></li>
+        <li><a href="#diferenciais" class="mnav-link">Diferenciais</a></li>
+        <li><a href="#contato"      class="mnav-link">Contato</a></li>
+        <li>
+          <!-- # SEGURANÇA: rel="noopener noreferrer" adicionado -->
+          <a href="https://wa.me/5517996746002"
+             target="_blank" rel="noopener noreferrer"
+             class="btn btn--gold mnav-cta">
+            <i class="ri-whatsapp-line"></i> Falar no WhatsApp
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 2: HERO — Banner principal
+  ═══════════════════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <canvas id="lambo-canvas" aria-hidden="true"></canvas>
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="hero__grid" aria-hidden="true"></div>
+
+    <div class="container hero__content">
+      <p class="hero__eyebrow">⚡ Especialistas em Elétrica Automotiva</p>
+      <h1 class="hero__titulo">
+        Potência, Precisão<br/>
+        <em>e Excelência</em><br/>
+        em Cada Serviço
+      </h1>
+      <p class="hero__sub">
+        Som automotivo de alta performance, eletrônica especializada,
+        baterias e polimento de faróis. Seu veículo merece o melhor.
+      </p>
+      <div class="hero__acoes">
+        <a href="#contato" class="btn btn--gold btn--lg">
+          <i class="ri-tools-fill"></i> Solicitar Orçamento
+        </a>
+        <a href="#servicos" class="btn btn--outline btn--lg">
+          <i class="ri-arrow-down-line"></i> Ver Serviços
+        </a>
+      </div>
+      <div class="hero__specs" aria-label="Especificações rápidas">
+        <div class="spec">
+          <span class="spec__val">1000<sup>+</sup></span>
+          <span class="spec__lbl">Clientes</span>
+        </div>
+        <div class="spec__div" aria-hidden="true"></div>
+        <div class="spec">
+          <span class="spec__val">4</span>
+          <span class="spec__lbl">Serviços</span>
+        </div>
+        <div class="spec__div" aria-hidden="true"></div>
+        <div class="spec">
+          <span class="spec__val">100<sup>%</sup></span>
+          <span class="spec__lbl">Satisfação</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__scroll-hint" aria-hidden="true">
+      <span class="scroll-dot"></span>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 3: SERVIÇOS
+  ═══════════════════════════════════════════════ -->
+  <section class="section servicos" id="servicos">
+    <div class="container">
+      <div class="section__header reveal">
+        <span class="section__tag">O que fazemos</span>
+        <h2 class="section__titulo">Nossos <span class="text-gold">Serviços</span></h2>
+        <p class="section__desc">
+          Soluções completas para o seu veículo com mão de obra qualificada
+          e materiais de primeira linha com garantia.
+        </p>
+      </div>
+
+      <div class="servicos__grid">
+        <article class="servico-card reveal">
+          <div class="servico-card__icone" aria-hidden="true">
+            <i class="ri-speaker-2-line"></i>
+          </div>
+          <h3 class="servico-card__titulo">Som Automotivo</h3>
+          <p class="servico-card__desc">
+            Instalação profissional de alto-falantes, subwoofers, amplificadores
+            e módulos. Transforme a experiência sonora do seu veículo.
+          </p>
+          <a href="#contato" class="servico-card__link">
+            Solicitar <i class="ri-arrow-right-line"></i>
+          </a>
+        </article>
+
+        <article class="servico-card reveal">
+          <div class="servico-card__icone" aria-hidden="true">
+            <i class="ri-cpu-line"></i>
+          </div>
+          <h3 class="servico-card__titulo">Eletrônica Básica</h3>
+          <p class="servico-card__desc">
+            Diagnóstico e correção de problemas elétricos, instalação de
+            acessórios e revisão de fiações para manter seu carro funcionando.
+          </p>
+          <a href="#contato" class="servico-card__link">
+            Solicitar <i class="ri-arrow-right-line"></i>
+          </a>
+        </article>
+
+        <article class="servico-card reveal">
+          <div class="servico-card__icone" aria-hidden="true">
+            <i class="ri-battery-charge-line"></i>
+          </div>
+          <h3 class="servico-card__titulo">Troca de Baterias</h3>
+          <p class="servico-card__desc">
+            Venda e instalação de baterias automotivas com garantia.
+            Atendemos todas as marcas e modelos com agilidade.
+          </p>
+          <a href="#contato" class="servico-card__link">
+            Solicitar <i class="ri-arrow-right-line"></i>
+          </a>
+        </article>
+
+        <article class="servico-card reveal">
+          <div class="servico-card__icone" aria-hidden="true">
+            <i class="ri-flashlight-line"></i>
+          </div>
+          <h3 class="servico-card__titulo">Polimento de Faróis</h3>
+          <p class="servico-card__desc">
+            Restaure a visibilidade e aparência dos faróis. Removemos
+            o amarelamento e a opacidade, devolvendo claridade total.
+          </p>
+          <a href="#contato" class="servico-card__link">
+            Solicitar <i class="ri-arrow-right-line"></i>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 4: SOBRE A EMPRESA
+  ═══════════════════════════════════════════════ -->
+  <section class="section sobre" id="sobre">
+    <div class="container sobre__inner">
+
+      <div class="sobre__visual reveal">
+        <div class="sobre__car-frame">
+          <svg class="sobre__svg" viewBox="0 0 560 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M40 185 L80 145 L140 118 L220 98 L320 90 L400 95 L460 118 L510 150 L525 185 Z"
+                  fill="#D4A017" opacity="0.12" stroke="#D4A017" stroke-width="1.5"/>
+            <path d="M175 185 L185 148 L210 128 L260 112 L330 108 L390 112 L425 130 L445 155 L450 185 Z"
+                  fill="#D4A017" opacity="0.08" stroke="#D4A017" stroke-width="1"/>
+            <line x1="210" y1="128" x2="185" y2="148" stroke="#88ccff" stroke-width="1.5" opacity="0.4"/>
+            <line x1="425" y1="130" x2="445" y2="155" stroke="#88ccff" stroke-width="1.5" opacity="0.4"/>
+            <circle cx="170" cy="188" r="28" stroke="#D4A017" stroke-width="2" fill="#111"/>
+            <circle cx="170" cy="188" r="14" stroke="#D4A017" stroke-width="1" fill="none" opacity="0.5"/>
+            <circle cx="170" cy="188" r="5"  fill="#D4A017" opacity="0.6"/>
+            <line x1="170" y1="174" x2="170" y2="160" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="184" y1="178" x2="190" y2="167" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="184" y1="198" x2="190" y2="209" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="170" y1="202" x2="170" y2="216" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="156" y1="198" x2="150" y2="209" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="156" y1="178" x2="150" y2="167" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <circle cx="400" cy="188" r="30" stroke="#D4A017" stroke-width="2" fill="#111"/>
+            <circle cx="400" cy="188" r="15" stroke="#D4A017" stroke-width="1" fill="none" opacity="0.5"/>
+            <circle cx="400" cy="188" r="5"  fill="#D4A017" opacity="0.6"/>
+            <line x1="400" y1="173" x2="400" y2="158" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="415" y1="178" x2="421" y2="166" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="415" y1="199" x2="421" y2="211" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="400" y1="204" x2="400" y2="219" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="385" y1="199" x2="379" y2="211" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="385" y1="178" x2="379" y2="166" stroke="#D4A017" stroke-width="1" opacity="0.4"/>
+            <line x1="30" y1="218" x2="540" y2="218" stroke="#D4A017" stroke-width="0.5" opacity="0.3"/>
+            <ellipse cx="285" cy="222" rx="220" ry="6" fill="#D4A017" opacity="0.04"/>
+            <ellipse cx="88" cy="160" rx="12" ry="6" fill="#ffffcc" opacity="0.7"/>
+            <rect x="498" y="155" width="14" height="6" rx="2" fill="#ff2200" opacity="0.8"/>
+            <rect x="478" y="195" width="22" height="8" rx="2" fill="#333" stroke="#D4A017" stroke-width="0.5" opacity="0.8"/>
+            <rect x="490" y="193" width="10" height="10" rx="2" fill="#333" stroke="#D4A017" stroke-width="0.5" opacity="0.8"/>
+            <path d="M55 190 L80 185 L140 182" stroke="#D4A017" stroke-width="1.5" opacity="0.5" fill="none"/>
+            <rect x="458" y="128" width="52" height="6" rx="1" fill="#D4A017" opacity="0.6"/>
+            <line x1="462" y1="134" x2="462" y2="148" stroke="#D4A017" stroke-width="1.5" opacity="0.6"/>
+            <line x1="504" y1="134" x2="504" y2="148" stroke="#D4A017" stroke-width="1.5" opacity="0.6"/>
+            <polygon points="278,18 258,68 276,68 264,112 298,54 278,54"
+                     fill="#D4A017" opacity="0.85"/>
+          </svg>
+          <div class="sobre__badge">
+            <span class="badge__num">2025</span>
+            <span class="badge__txt">Fundação</span>
+          </div>
+        </div>
+        <div class="sobre__linha" aria-hidden="true"></div>
+      </div>
+
+      <div class="sobre__texto reveal">
+        <span class="section__tag">Quem somos</span>
+        <h2 class="section__titulo left">
+          Sobre a <span class="text-gold">SM Elétrics</span>
+        </h2>
+        <p>
+          Nascemos com um propósito claro: oferecer serviços automotivos
+          de excelência, com honestidade e comprometimento em cada
+          atendimento. A SM Elétrics é especializada em elétrica e
+          eletrônica automotiva, atendendo particulares e frotas.
+        </p>
+        <p>
+          Nossa equipe é formada por profissionais experientes e
+          apaixonados por automóveis, sempre atualizados com as
+          tecnologias mais modernas do mercado automotivo.
+        </p>
+        <ul class="sobre__lista">
+          <li><i class="ri-check-double-fill"></i> Mão de obra especializada e certificada</li>
+          <li><i class="ri-check-double-fill"></i> Materiais de alta qualidade com garantia</li>
+          <li><i class="ri-check-double-fill"></i> Atendimento transparente e sem surpresas</li>
+          <li><i class="ri-check-double-fill"></i> Orçamento gratuito e sem compromisso</li>
+          <li><i class="ri-check-double-fill"></i> Todas as marcas e modelos de veículos</li>
+        </ul>
+        <a href="#contato" class="btn btn--gold">
+          Fale Conosco <i class="ri-arrow-right-line"></i>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 5: STATS
+  ═══════════════════════════════════════════════ -->
+  <section class="stats" aria-label="Números da empresa">
+    <div class="container stats__grid">
+      <div class="stat reveal">
+        <div class="stat__wrap">
+          <span class="stat__num" data-target="1000">0</span>
+          <span class="stat__suf">+</span>
+        </div>
+        <span class="stat__label">Clientes Atendidos</span>
+      </div>
+      <div class="stat reveal">
+        <div class="stat__wrap">
+          <span class="stat__num" data-target="4">0</span>
+        </div>
+        <span class="stat__label">Serviços Especializados</span>
+      </div>
+      <div class="stat reveal">
+        <div class="stat__wrap">
+          <span class="stat__num" data-target="100">0</span>
+          <span class="stat__suf">%</span>
+        </div>
+        <span class="stat__label">Satisfação Garantida</span>
+      </div>
+      <div class="stat reveal">
+        <div class="stat__wrap">
+          <span class="stat__num" data-target="1">0</span>
+        </div>
+        <span class="stat__label">Ano de Excelência</span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 6: DIFERENCIAIS
+  ═══════════════════════════════════════════════ -->
+  <section class="section diferenciais" id="diferenciais">
+    <div class="container">
+      <div class="section__header reveal">
+        <span class="section__tag">Por que nos escolher</span>
+        <h2 class="section__titulo">Nossos <span class="text-gold">Diferenciais</span></h2>
+        <p class="section__desc">
+          Comprometidos em oferecer a melhor experiência do início ao
+          fim do serviço, sem exceções.
+        </p>
+      </div>
+
+      <div class="diferenciais__grid">
+        <div class="diferencial reveal">
+          <div class="diferencial__icone"><i class="ri-shield-star-fill"></i></div>
+          <h3>Qualidade Garantida</h3>
+          <p>Peças originais ou de primeira linha em todos os serviços. Garantia real em cada trabalho realizado.</p>
+        </div>
+        <div class="diferencial reveal">
+          <div class="diferencial__icone"><i class="ri-user-heart-line"></i></div>
+          <h3>Atendimento Humano</h3>
+          <p>Tratamos cada cliente como único. Explicamos tudo o que foi feito, sem jargões técnicos desnecessários.</p>
+        </div>
+        <div class="diferencial reveal">
+          <div class="diferencial__icone"><i class="ri-price-tag-3-fill"></i></div>
+          <h3>Preço Justo</h3>
+          <p>Orçamentos transparentes e competitivos. O preço combinado é sempre o preço cobrado — sem surpresas.</p>
+        </div>
+        <div class="diferencial reveal">
+          <div class="diferencial__icone"><i class="ri-timer-flash-line"></i></div>
+          <h3>Entrega no Prazo</h3>
+          <p>Respeitamos o seu tempo. Trabalhamos com prazos realistas e nos esforçamos para entregar antes.</p>
+        </div>
+        <div class="diferencial reveal">
+          <div class="diferencial__icone"><i class="ri-microscope-line"></i></div>
+          <h3>Tecnologia Moderna</h3>
+          <p>Equipamentos de diagnóstico atualizados para garantir precisão e assertividade em cada serviço.</p>
+        </div>
+        <div class="diferencial reveal">
+          <div class="diferencial__icone"><i class="ri-car-wash-line"></i></div>
+          <h3>Todas as Marcas</h3>
+          <p>Atendemos veículos de todas as marcas e modelos, nacionais e importados, sem exceção.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 7: CTA BANNER
+  ═══════════════════════════════════════════════ -->
+  <section class="cta-banner reveal" aria-label="Chamada para ação">
+    <div class="cta-banner__bg" aria-hidden="true"></div>
+    <div class="container cta-banner__conteudo">
+      <h2>
+        Pronto para elevar<br/>
+        <span class="text-gold">o seu veículo?</span>
+      </h2>
+      <p>Entre em contato agora e receba um orçamento gratuito. Atendemos você hoje!</p>
+      <!-- # SEGURANÇA: rel="noopener noreferrer" adicionado -->
+      <a href="https://wa.me/5517996746002" aria-label="Chamar no WhatsApp"
+         target="_blank" rel="noopener noreferrer"
+         class="btn btn--gold btn--lg">
+        <i class="ri-whatsapp-fill"></i> Chamar no WhatsApp
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 8: CONTATO
+  ═══════════════════════════════════════════════ -->
+  <section class="section contato" id="contato">
+    <div class="container">
+
+      <div class="section__header reveal">
+        <span class="section__tag">Fale conosco</span>
+        <h2 class="section__titulo">Entre em <span class="text-gold">Contato</span></h2>
+        <p class="section__desc">
+          Estamos prontos para te atender. Envie uma mensagem
+          ou nos chame diretamente pelo WhatsApp!
+        </p>
+      </div>
+
+      <div class="contato__inner">
+
+        <div class="contato__info reveal">
+          <div class="info-item">
+            <div class="info-item__icone"><i class="ri-map-pin-2-fill"></i></div>
+            <div class="info-item__texto">
+              <h4>Localização</h4>
+              <p>Rua Paraíba, 652 — Centro<br/>São Francisco – SP, CEP 15710-003</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item__icone"><i class="ri-phone-fill"></i></div>
+            <div class="info-item__texto">
+              <h4>Telefone</h4>
+              <p>(017) 99674-6002</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item__icone"><i class="ri-whatsapp-fill"></i></div>
+            <div class="info-item__texto">
+              <h4>WhatsApp</h4>
+              <!-- # SEGURANÇA: rel="noopener noreferrer" adicionado -->
+              <a href="https://wa.me/5517996746002" target="_blank" rel="noopener noreferrer">
+                (017) 99674-6002
+              </a>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-item__icone"><i class="ri-time-fill"></i></div>
+            <div class="info-item__texto">
+              <h4>Funcionamento</h4>
+              <p>Seg–Sex: 08h às 18h<br/>Sáb: 08h às 13h</p>
+            </div>
+          </div>
+          <div class="contato__social">
+            <!-- # SEGURANÇA: rel="noopener noreferrer" em todos os links externos -->
+            <a href="https://www.instagram.com/sm_eletrics_?igsh=MWc4aGZuZmg0ejY2Mg==" aria-label="Instagram" target="_blank" rel="noopener noreferrer" class="social-link">
+              <i class="ri-instagram-line"></i>
+            </a>
+            <a href="#" aria-label="Facebook" target="_blank" rel="noopener noreferrer" class="social-link">
+              <i class="ri-facebook-circle-line"></i>
+            </a>
+            <a href="https://wa.me/5517996746002" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer" class="social-link">
+              <i class="ri-whatsapp-line"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Formulário de contato com proteções de segurança -->
+        <form class="contato__form reveal" id="formContato" novalidate
+              autocomplete="on">
+
+          <!-- Campo: Nome -->
+          <div class="campo">
+            <label for="nome">Nome Completo <span class="obrig">*</span></label>
+            <input type="text" id="nome" name="nome"
+                   placeholder="Seu nome completo"
+                   required
+                   maxlength="100"
+                   autocomplete="name" />
+            <span class="campo__erro" id="erroNome" role="alert"></span>
+          </div>
+
+          <!-- Campo: E-mail -->
+          <div class="campo">
+            <label for="email">E-mail <span class="obrig">*</span></label>
+            <input type="email" id="email" name="email"
+                   placeholder="seuemail@exemplo.com"
+                   required
+                   maxlength="150"
+                   autocomplete="email" />
+            <span class="campo__erro" id="erroEmail" role="alert"></span>
+          </div>
+
+          <!-- Campo: Telefone -->
+          <div class="campo">
+            <label for="telefone">Telefone / WhatsApp</label>
+            <input type="tel" id="telefone" name="telefone"
+                   placeholder="(00) 00000-0000"
+                   maxlength="20"
+                   autocomplete="tel" />
+          </div>
+
+          <!-- Campo: Serviço -->
+          <div class="campo">
+            <label for="servico">Serviço de Interesse</label>
+            <select id="servico" name="servico">
+              <option value="">Selecione um serviço…</option>
+              <option value="som">Instalação de Som Automotivo</option>
+              <option value="eletronico">Serviços Eletrônicos Básicos</option>
+              <option value="bateria">Troca de Bateria</option>
+              <option value="farois">Polimento de Faróis</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+
+          <!-- Campo: Mensagem -->
+          <div class="campo campo--full">
+            <label for="mensagem">Mensagem <span class="obrig">*</span></label>
+            <textarea id="mensagem" name="mensagem" rows="5"
+                      placeholder="Descreva o que você precisa…"
+                      required
+                      maxlength="1000"></textarea>
+            <span class="campo__erro" id="erroMensagem" role="alert"></span>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════
+               # SEGURANÇA: Campo Honeypot (armadilha para bots)
+               
+               O que é: Um campo INVISÍVEL para humanos, mas visível para bots.
+               
+               Como funciona:
+               - O CSS (no <head>) esconde completamente este campo da tela
+               - Um humano real NUNCA vai preencher este campo
+               - Bots de spam varrem todos os campos e preenchem tudo
+               - No JavaScript, verificamos: se este campo tiver qualquer
+                 valor preenchido, é CERTAMENTE um bot → o envio é bloqueado
+               
+               IMPORTANTE: Não renomeie o campo "website" — bots reconhecem
+               nomes como "url", "site" e tentam preenchê-los.
+               Também não remova o tabindex="-1" (impede que usuários
+               naveguem até o campo com Tab).
+          ═══════════════════════════════════════════════════════════ -->
+          <div class="campo-honeypot" aria-hidden="true">
+            <label for="website">Deixe este campo em branco</label>
+            <input type="text"
+                   id="website"
+                   name="website"
+                   tabindex="-1"
+                   autocomplete="off"
+                   value="" />
+          </div>
+
+          <!-- Botão de envio -->
+          <button type="submit" class="btn btn--gold btn--lg form__submit">
+            <i class="ri-send-plane-fill"></i> Enviar Mensagem
+          </button>
+
+          <!-- Área de feedback -->
+          <div class="form__feedback" id="formFeedback" role="status" aria-live="polite"></div>
+
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       # SEÇÃO 9: FOOTER
+  ═══════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container footer__grid">
+
+      <div class="footer__marca">
+        <a href="#hero" class="header__logo footer__logo">
+          <span class="logo-sm">SM</span>
+          <span class="logo-barra">\</span>
+          <span class="logo-eletrics">ELÉTRICS</span>
+        </a>
+        <p>Especialistas em elétrica e eletrônica automotiva. Qualidade, confiança e transparência em cada serviço.</p>
+        <div class="footer__social">
+          <!-- # SEGURANÇA: rel="noopener noreferrer" em todos os links externos -->
+          <a href="https://www.instagram.com/sm_eletrics_?igsh=MWc4aGZuZmg0ejY2Mg==" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="ri-instagram-line"></i></a>
+          <a href="#" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="ri-facebook-circle-line"></i></a>
+          <a href="https://wa.me/5517996746002" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="ri-whatsapp-line"></i></a>
+        </div>
+      </div>
+
+      <div class="footer__col">
+        <h5 class="footer__titulo">Navegação</h5>
+        <ul>
+          <li><a href="#hero">Início</a></li>
+          <li><a href="#servicos">Serviços</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#diferenciais">Diferenciais</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h5 class="footer__titulo">Serviços</h5>
+        <ul>
+          <li><a href="#servicos">Som Automotivo</a></li>
+          <li><a href="#servicos">Eletrônica Básica</a></li>
+          <li><a href="#servicos">Troca de Baterias</a></li>
+          <li><a href="#servicos">Polimento de Faróis</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h5 class="footer__titulo">Contato</h5>
+        <address class="footer__endereco">
+          <p><i class="ri-map-pin-line"></i> Rua Paraíba, 652 — São Francisco/SP</p>
+          <p><i class="ri-phone-line"></i> (017) 99674-6002</p>
+          <p>
+            <i class="ri-whatsapp-line"></i>
+            <!-- # SEGURANÇA: rel="noopener noreferrer" adicionado -->
+            <a href="https://wa.me/5517996746002" target="_blank" rel="noopener noreferrer">
+              (017) 99674-6002
+            </a>
+          </p>
+          <p><i class="ri-time-line"></i> Seg–Sex 08h–18h | Sáb 08h–13h</p>
+        </address>
+      </div>
+
+    </div>
+
+    <div class="footer__bottom">
+      <p>
+        © <span id="anoAtual"></span> SM Elétrics. Todos os direitos reservados.
+      </p>
+      <p>
+        Feito com <i class="ri-heart-fill" style="color:#D4A017" aria-label="amor"></i>
+        para o segmento automotivo.
+      </p>
+    </div>
+  </footer>
+
+
+  <!-- # ELEMENTO FIXO 1: Botão WhatsApp flutuante -->
+  <!-- # SEGURANÇA: rel="noopener noreferrer" adicionado -->
+  <a href="https://wa.me/5517996746002" aria-label="Falar no WhatsApp"
+     target="_blank"
+     rel="noopener noreferrer"
+     class="whatsapp-float">
+    <i class="ri-whatsapp-line"></i>
+    <span class="whatsapp-float__tip">Fale Conosco!</span>
+  </a>
+
+  <!-- # ELEMENTO FIXO 2: Botão "Voltar ao topo" -->
+  <button class="topo-btn" id="topoBtn" aria-label="Voltar ao topo">
+    <i class="ri-arrow-up-line"></i>
+  </button>
+
+  <!-- Three.js: biblioteca para renderização 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Script principal do site -->
+  <script src="script.js"></script>
+
+</body>
+</html>
